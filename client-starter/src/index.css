@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-slate-50 text-slate-900 antialiased; }
+:focus-visible { @apply outline outline-2 outline-offset-2 outline-brand; }
+
+
+/* Global Dark Mode Support */
+html.dark body {
+  background-color: #090d16 !important;
+  color: #f3f4f6 !important;
+}
+
+html.dark .bg-neutral-50 {
+  background-color: #090d16 !important;
+}
+
+html.dark .bg-white {
+  background-color: #111827 !important;
+  color: #f3f4f6 !important;
+  border-color: #1f2937 !important;
+}
+
+html.dark .text-gray-900,
+html.dark .text-gray-800 {
+  color: #f9fafb !important;
+}
+
+html.dark .text-gray-700,
+html.dark .text-gray-600 {
+  color: #d1d5db !important;
+}
+
+html.dark .text-gray-500 {
+  color: #9ca3af !important;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-200 {
+  border-color: #1f2937 !important;
+}
+
+html.dark .text-rose-900 {
+  color: #fb7185 !important;
+}
