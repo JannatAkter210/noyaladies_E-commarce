@@ -29,6 +29,7 @@ const settingSchema = new mongoose.Schema(
     catJewelleryImg: { type: String, default: "" },
     catNewImg: { type: String, default: "" },
     catGiftsImg: { type: String, default: "" },
+    whatsappNumber: { type: String, default: "" },
   },
   { timestamps: true }
 );

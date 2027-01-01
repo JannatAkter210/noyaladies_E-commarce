@@ -7,7 +7,6 @@ const Sidebar = () => {
 
   const allMenuItems = [
     { name: "Dashboard Overview", path: "/dashboard", icon: "📊", end: true, roles: ["admin", "salesman", "editor"] },
-    { name: "Add New Product", path: "/dashboard/add-product", icon: "➕", roles: ["admin", "editor"] },
     { name: "Manage Products", path: "/dashboard/manage-products", icon: "👗", roles: ["admin", "editor"] },
     { name: "Customize Home", path: "/dashboard/customize-home", icon: "🎨", roles: ["admin", "editor"] },
     { name: "Manage Orders", path: "/dashboard/manage-orders", icon: "📦", roles: ["admin", "salesman"] },

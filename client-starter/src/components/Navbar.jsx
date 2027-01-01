@@ -10,9 +10,14 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const notifRef = useRef(null);
+  const userMenuRef = useRef(null);
+  const categoryRef = useRef(null);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("theme") === "dark");
@@ -22,6 +27,8 @@ const Navbar = () => {
 
   useEffect(() => {
     setNotifOpen(false);
+    setUserMenuOpen(false);
+    setCategoryOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname, location.search]);
 
@@ -29,6 +36,12 @@ const Navbar = () => {
     const handleClickOutside = (event) => {
       if (notifRef.current && !notifRef.current.contains(event.target)) {
         setNotifOpen(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setUserMenuOpen(false);
+      }
+      if (categoryRef.current && !categoryRef.current.contains(event.target)) {
+        setCategoryOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -54,31 +67,19 @@ const Navbar = () => {
       if (user && ["admin", "salesman"].includes(user.role)) {
         try {
           const res = await api.get("/orders");
-          const allOrders = res.data.data || [];
-          const pending = allOrders.filter((o) => o.status === "Pending");
+          const pending = (res.data.data || []).filter((o) => o.status === "Pending");
           setUnreadCount(pending.length);
-
-          if (pending.length > 0) {
-            setNotifications(
-              pending.slice(0, 5).map((o) => ({
-                id: o._id,
-                title: `🛍️ New Order from ${o.customerName}`,
-                desc: `Amount: ৳${o.totalAmount} (${o.deliveryZone}) — Click to manage`,
-                link: "/dashboard/manage-orders",
-                time: new Date(o.createdAt).toLocaleDateString("en-BD"),
-              }))
-            );
-          } else {
-            setNotifications([
-              {
-                id: "no-pending",
-                title: "✅ All Orders Caught Up!",
-                desc: "No new pending orders right now.",
-                link: "/dashboard/manage-orders",
-                time: "Updated",
-              },
-            ]);
-          }
+          setNotifications(
+            pending.length > 0
+              ? pending.slice(0, 5).map((o) => ({
+                  id: o._id,
+                  title: `🛍️ New Order from ${o.customerName}`,
+                  desc: `Amount: ৳${o.totalAmount} (${o.deliveryZone}) — Click to manage`,
+                  link: "/dashboard/manage-orders",
+                  time: new Date(o.createdAt).toLocaleDateString("en-BD"),
+                }))
+              : [{ id: "no-pending", title: "✅ All Orders Caught Up!", desc: "No new pending orders right now.", link: "/dashboard/manage-orders", time: "Updated" }]
+          );
         } catch {
           setNotifications([]);
         }
@@ -86,50 +87,27 @@ const Navbar = () => {
       }
 
       const basePromo = [
-        {
-          id: "promo-1",
-          title: "🎉 Welcome to NoyaLadies!",
-          desc: "Nationwide Cash on Delivery on Ladies, Gents & Cosmetics.",
-          link: "/shop",
-          time: "Offer",
-        },
-        {
-          id: "promo-2",
-          title: "🚚 Delivery Info",
-          desc: "Inside Dhaka ৳60 (24-48h) & Outside Dhaka ৳120.",
-          link: "/shop",
-          time: "Info",
-        },
+        { id: "promo-1", title: "🎉 Welcome to NoyaLadies!", desc: "Nationwide Cash on Delivery on Ladies, Gents & Cosmetics.", link: "/shop", time: "Offer" },
+        { id: "promo-2", title: "🚚 Delivery Info", desc: "Inside Dhaka ৳60 (24-48h) & Outside Dhaka ৳120.", link: "/shop", time: "Info" },
       ];
 
       if (user && user.role === "user") {
         try {
           const res = await api.get("/orders/my-orders");
-          const myOrders = res.data.data || [];
-          const activeOrder = myOrders.find((o) => o.status !== "Delivered" && o.status !== "Cancelled");
+          const activeOrder = (res.data.data || []).find((o) => o.status !== "Delivered" && o.status !== "Cancelled");
           if (activeOrder) {
             setUnreadCount(1);
             setNotifications([
-              {
-                id: activeOrder._id,
-                title: `📦 Order Status: ${activeOrder.status}`,
-                desc: `Your order of ৳${activeOrder.totalAmount} is currently ${activeOrder.status}.`,
-                link: "/my-orders",
-                time: "Order Update",
-              },
+              { id: activeOrder._id, title: `📦 Order Status: ${activeOrder.status}`, desc: `Your order of ৳${activeOrder.totalAmount} is currently ${activeOrder.status}.`, link: "/my-orders", time: "Order Update" },
               ...basePromo,
             ]);
             return;
           }
-        } catch {
-          // ignore
-        }
+        } catch {}
       }
-
       setUnreadCount(0);
       setNotifications(basePromo);
     };
-
     loadNotifications();
   }, [user, location.pathname]);
 
@@ -138,57 +116,129 @@ const Navbar = () => {
     navigate("/");
   };
 
-  const navLinks = [
-    { name: "Home", path: "/" },
-    { name: "Shop", path: "/shop" },
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (trimmed) {
+      navigate(`/shop?search=${encodeURIComponent(trimmed)}`);
+    } else {
+      navigate("/shop");
+    }
+    setMobileMenuOpen(false);
+  };
+
+  const categoryItems = [
+    { name: "All Products", path: "/shop" },
     { name: "Ladies", path: "/shop?category=Ladies Clothing" },
     { name: "Gents", path: "/shop?category=Gents Clothing" },
     { name: "Cosmetics", path: "/shop?category=Ladies Cosmetics" },
-    { name: "Track Order", path: "/my-orders" },
   ];
 
   return (
     <header className="sticky top-3 z-50 px-3 sm:px-6 lg:px-8">
-      <div
-        className={`max-w-7xl mx-auto rounded-2xl shadow-md border transition-colors duration-300 ${
-          darkMode
-            ? "bg-[#220d17]/95 border-rose-900/40 text-pink-50"
-            : "bg-white/95 border-pink-100 text-gray-800"
-        } backdrop-blur-md`}
-      >
-        <div className="px-4 sm:px-7 h-16 flex justify-between items-center">
-          {/* Brand Logo (logo.jpeg) */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+      <div className={`max-w-7xl mx-auto rounded-2xl shadow-md border transition-colors duration-300 ${darkMode ? "bg-[#220d17]/95 border-rose-900/40 text-pink-50" : "bg-white/95 border-pink-100 text-gray-800"} backdrop-blur-md`}>
+        <div className="px-4 sm:px-7 h-16 flex justify-between items-center gap-3">
+          {/* Brand Logo */}
+          <Link to="/" className="flex items-center shrink-0 group" title="Go to Home">
             <img
-              src="/images/logo.jpeg"
-              alt="NoyaLadies Logo"
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-pink-300 shadow-sm group-hover:scale-105 transition duration-300"
+              src="/images/noya-ladies-logo.png.jpeg"
+              alt="Noya Ladies"
+              className="h-10 sm:h-12 w-auto object-contain rounded-lg group-hover:scale-105 transition duration-300"
             />
-            <span className="text-lg sm:text-xl font-serif font-bold tracking-wider">
-              <span className={darkMode ? "text-white" : "text-rose-950"}>NOYA</span>
-              <span className="text-pink-600">LADIES</span>
-            </span>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-6">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.name}
-                to={link.path}
-                className={`text-sm font-medium transition ${
-                  darkMode
-                    ? "text-pink-100 hover:text-pink-400"
-                    : "text-gray-700 hover:text-pink-700"
+          <nav className="hidden lg:flex items-center space-x-6 shrink-0">
+            <div className="relative" ref={categoryRef}>
+              <button
+                onClick={() => setCategoryOpen((prev) => !prev)}
+                className={`flex items-center gap-1.5 text-sm font-medium transition cursor-pointer ${
+                  darkMode ? "text-pink-100 hover:text-pink-400" : "text-gray-700 hover:text-pink-700"
                 }`}
               >
-                {link.name}
-              </NavLink>
-            ))}
+                <span>Category</span>
+                <svg
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${categoryOpen ? "rotate-180" : ""}`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {categoryOpen && (
+                <div
+                  className={`absolute left-0 mt-3 w-48 rounded-2xl shadow-xl border p-2 z-50 flex flex-col space-y-1 ${
+                    darkMode
+                      ? "bg-[#2a101d] border-rose-800/50 text-pink-50"
+                      : "bg-white border-pink-100 text-gray-800"
+                  }`}
+                >
+                  {categoryItems.map((item) => (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      onClick={() => setCategoryOpen(false)}
+                      className={`block px-3.5 py-2.5 rounded-xl text-xs font-medium transition ${
+                        darkMode
+                          ? "hover:bg-rose-900/50 hover:text-pink-300"
+                          : "hover:bg-pink-50 hover:text-pink-700"
+                      }`}
+                    >
+                      {item.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <NavLink
+              to="/my-orders"
+              className={`text-sm font-medium transition ${
+                darkMode ? "text-pink-100 hover:text-pink-400" : "text-gray-700 hover:text-pink-700"
+              }`}
+            >
+              Track Order
+            </NavLink>
           </nav>
 
+          {/* Search Box + Search Icon (Desktop & Tablet) */}
+          <form
+            onSubmit={handleSearch}
+            className={`hidden sm:flex items-center flex-1 max-w-xs md:max-w-sm rounded-full px-3.5 py-1.5 border transition ${
+              darkMode
+                ? "bg-[#16070e] border-rose-800/60 focus-within:border-pink-400 text-pink-50"
+                : "bg-pink-50/70 border-pink-200 focus-within:border-pink-500 text-gray-800"
+            }`}
+          >
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search products..."
+              className="w-full bg-transparent text-xs sm:text-sm outline-none placeholder:text-gray-400"
+            />
+            <button
+              type="submit"
+              className={`p-1 rounded-full transition ${
+                darkMode ? "text-pink-300 hover:text-white" : "text-gray-600 hover:text-pink-700"
+              }`}
+              title="Search"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+            </button>
+          </form>
+
           {/* Right Side Icons */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2.5">
+          <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
             {/* Dark / Light Mode Toggle */}
             <button
               onClick={() => setDarkMode(!darkMode)}
@@ -218,7 +268,7 @@ const Navbar = () => {
               )}
             </button>
 
-            {/* Role-Based Notification Bell Icon */}
+            {/* Notification Bell Icon */}
             <div className="relative" ref={notifRef}>
               <button
                 onClick={() => setNotifOpen((prev) => !prev)}
@@ -285,24 +335,6 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Search Icon */}
-            <Link
-              to="/shop"
-              className={`hidden sm:inline-flex p-2 rounded-full transition ${
-                darkMode ? "hover:bg-rose-900/50 text-pink-100" : "hover:bg-pink-50 text-gray-700"
-              }`}
-              title="Search Products"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.8"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </Link>
-
             {/* Wishlist Icon */}
             <Link
               to="/wishlist"
@@ -349,52 +381,94 @@ const Navbar = () => {
               )}
             </Link>
 
-            {/* User / Role Panel / Login & Register Buttons */}
-            {user ? (
-              <div className="hidden md:flex items-center space-x-2.5 pl-2">
-                {hasDashboardAccess && (
-                  <Link
-                    to="/dashboard"
-                    className="bg-pink-700 hover:bg-pink-600 text-white text-xs px-4 py-2 rounded-full font-semibold transition capitalize"
-                  >
-                    {user.role === "admin" ? "Admin Panel" : `${user.role} Panel`}
-                  </Link>
-                )}
-                <button
-                  onClick={handleLogout}
-                  className={`text-xs px-4 py-2 rounded-full font-semibold transition ${
+            {/* User Profile Icon (Login / Register / Panel / Logout) */}
+            <div className="relative" ref={userMenuRef}>
+              <button
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                className={`p-2 rounded-full transition ${
+                  darkMode ? "hover:bg-rose-900/50 text-pink-100" : "hover:bg-pink-50 text-gray-700"
+                }`}
+                title={user ? user.name || "Account" : "Login / Register"}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
+                </svg>
+              </button>
+
+              {userMenuOpen && (
+                <div
+                  className={`absolute right-0 mt-3 w-44 rounded-2xl shadow-xl border p-2 z-50 ${
                     darkMode
-                      ? "bg-pink-100 text-rose-950 hover:bg-white"
-                      : "bg-rose-950 text-white hover:bg-pink-800"
+                      ? "bg-[#2a101d] border-rose-800/50 text-pink-50"
+                      : "bg-white border-pink-100 text-gray-800"
                   }`}
                 >
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <div className="hidden sm:flex items-center space-x-2">
-                <Link
-                  to="/login"
-                  className={`text-xs px-4 py-2 rounded-full font-semibold border transition ${
-                    darkMode
-                      ? "border-pink-400/50 text-pink-100 hover:bg-rose-900/50"
-                      : "border-rose-950/20 text-rose-950 hover:bg-pink-50"
-                  }`}
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  className={`text-xs px-4 py-2 rounded-full font-semibold transition shadow-sm ${
-                    darkMode
-                      ? "bg-pink-600 text-white hover:bg-pink-500"
-                      : "bg-rose-950 text-white hover:bg-pink-800"
-                  }`}
-                >
-                  Register
-                </Link>
-              </div>
-            )}
+                  {user ? (
+                    <>
+                      <div className="px-3 py-2 border-b border-pink-200/20 mb-1">
+                        <p className="text-xs font-bold truncate">{user.name || "User"}</p>
+                        <p className="text-[10px] text-pink-500 capitalize">{user.role}</p>
+                      </div>
+                      {hasDashboardAccess && (
+                        <Link
+                          to="/dashboard"
+                          onClick={() => setUserMenuOpen(false)}
+                          className={`block px-3 py-2 rounded-xl text-xs font-semibold capitalize transition ${
+                            darkMode ? "hover:bg-rose-900/40" : "hover:bg-pink-50"
+                          }`}
+                        >
+                          {user.role === "admin" ? "Admin Panel" : `${user.role} Panel`}
+                        </Link>
+                      )}
+                      <Link
+                        to="/my-orders"
+                        onClick={() => setUserMenuOpen(false)}
+                        className={`block px-3 py-2 rounded-xl text-xs font-medium transition ${
+                          darkMode ? "hover:bg-rose-900/40" : "hover:bg-pink-50"
+                        }`}
+                      >
+                        My Orders
+                      </Link>
+                      <button
+                        onClick={() => {
+                          handleLogout();
+                          setUserMenuOpen(false);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition"
+                      >
+                        Logout
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/login"
+                        onClick={() => setUserMenuOpen(false)}
+                        className={`block px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                          darkMode ? "hover:bg-rose-900/40" : "hover:bg-pink-50"
+                        }`}
+                      >
+                        Login
+                      </Link>
+                      <Link
+                        to="/register"
+                        onClick={() => setUserMenuOpen(false)}
+                        className={`block px-3 py-2 rounded-xl text-xs font-semibold text-pink-600 transition ${
+                          darkMode ? "hover:bg-rose-900/40" : "hover:bg-pink-50"
+                        }`}
+                      >
+                        Register
+                      </Link>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* Mobile Hamburger Button */}
             <button
@@ -415,60 +489,65 @@ const Navbar = () => {
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <div
-            className={`lg:hidden px-5 pb-5 pt-2 border-t space-y-2 ${
+            className={`lg:hidden px-5 pb-5 pt-3 border-t space-y-2 ${
               darkMode ? "border-rose-900/40" : "border-pink-100"
             }`}
           >
-            {navLinks.map((link) => (
+            {/* Mobile Search Box */}
+            <form
+              onSubmit={handleSearch}
+              className={`flex items-center rounded-full px-3.5 py-2 border mb-2 ${
+                darkMode
+                  ? "bg-[#16070e] border-rose-800/60 text-pink-50"
+                  : "bg-pink-50/70 border-pink-200 text-gray-800"
+              }`}
+            >
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products..."
+                className="w-full bg-transparent text-xs outline-none placeholder:text-gray-400"
+              />
+              <button
+                type="submit"
+                className={`p-1 rounded-full ${
+                  darkMode ? "text-pink-300" : "text-gray-600"
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </button>
+            </form>
+
+            <p className="text-[11px] font-bold uppercase tracking-wider text-pink-500 pt-1">
+              Categories
+            </p>
+            {categoryItems.map((item) => (
               <Link
-                key={link.name}
-                to={link.path}
+                key={item.name}
+                to={item.path}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-1.5 pl-2 text-sm font-medium hover:text-pink-500"
+              >
+                {item.name}
+              </Link>
+            ))}
+
+            <div className="pt-2 border-t border-pink-200/20">
+              <Link
+                to="/my-orders"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block py-2 text-sm font-medium hover:text-pink-500"
               >
-                {link.name}
+                Track Order
               </Link>
-            ))}
-            <div className="pt-3 border-t border-pink-200/20 flex gap-2">
-              {user ? (
-                <>
-                  {hasDashboardAccess && (
-                    <Link
-                      to="/dashboard"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="px-4 py-2 bg-pink-700 text-white rounded-xl text-xs font-semibold capitalize"
-                    >
-                      {user.role === "admin" ? "Admin Panel" : `${user.role} Panel`}
-                    </Link>
-                  )}
-                  <button
-                    onClick={() => {
-                      handleLogout();
-                      setMobileMenuOpen(false);
-                    }}
-                    className="px-4 py-2 bg-rose-950 text-white rounded-xl text-xs font-semibold"
-                  >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 text-center py-2.5 border border-rose-950/30 rounded-xl text-xs font-semibold"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 text-center py-2.5 bg-rose-950 text-white rounded-xl text-xs font-semibold"
-                  >
-                    Register
-                  </Link>
-                </>
-              )}
             </div>
           </div>
         )}

@@ -43,18 +43,11 @@ const Home = () => {
       img: banner?.catBrothersImg,
     },
     {
-      name: "Makeup",
+      name: "Cosmetics",
       param: "Ladies Cosmetics",
       emoji: "💄",
       bg: "from-pink-900 to-rose-600",
       img: banner?.catMakeupImg,
-    },
-    {
-      name: "Jewellery",
-      param: "Ladies Cosmetics",
-      emoji: "💍",
-      bg: "from-amber-900 to-amber-600",
-      img: banner?.catJewelleryImg,
     },
     {
       name: "New Arrivals",
@@ -63,13 +56,6 @@ const Home = () => {
       bg: "from-emerald-900 to-emerald-700",
       img: banner?.catNewImg,
     },
-    {
-      name: "Gift Sets",
-      param: "Ladies Cosmetics",
-      emoji: "🎁",
-      bg: "from-purple-900 to-purple-700",
-      img: banner?.catGiftsImg,
-    },
   ];
 
   return (
@@ -77,7 +63,7 @@ const Home = () => {
       {/* 1. Split Hero Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* বাম পাশের বড় ব্যানার (লেখা বাম পাশের নিচের কোণায়) */}
+          {/* বাম পাশের বড় ব্যানার */}
           <div className="lg:col-span-2 relative rounded-2xl overflow-hidden bg-gradient-to-br from-rose-950 via-rose-900 to-amber-900 h-[360px] md:h-[460px] shadow-md group">
             {banner?.heroBannerImg && (
               <img
@@ -96,7 +82,7 @@ const Home = () => {
               </h1>
               <p className="text-xs md:text-sm text-rose-100/90 max-w-md mt-2.5">
                 {banner?.heroSubtitle ||
-                  "Discover curated Ladies & Gents fashion alongside 100% authentic beauty & jewellery essentials."}
+                  "Discover curated Ladies & Gents fashion alongside 100% authentic beauty & skincare essentials."}
               </p>
               <Link
                 to="/shop"
@@ -125,13 +111,16 @@ const Home = () => {
                   💄
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent p-5 flex flex-col justify-end text-white">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-5 flex flex-col justify-end items-start text-white">
                 <span className="text-[11px] uppercase tracking-wider text-amber-300 font-bold">
                   100% Authentic
                 </span>
                 <h3 className="text-lg font-serif font-bold">
                   {banner?.promoTopTitle || "Luxury Cosmetics"}
                 </h3>
+                <span className="mt-2.5 inline-block bg-white text-rose-950 group-hover:bg-amber-400 font-bold px-4 py-1.5 rounded-full text-xs transition shadow">
+                  Shop Collection
+                </span>
               </div>
             </Link>
 
@@ -151,13 +140,16 @@ const Home = () => {
                   👗
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent p-5 flex flex-col justify-end text-white">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-5 flex flex-col justify-end items-start text-white">
                 <span className="text-[11px] uppercase tracking-wider text-amber-300 font-bold">
                   New Arrivals
                 </span>
                 <h3 className="text-lg font-serif font-bold">
                   {banner?.promoBottomTitle || "Ladies & Gents Wear"}
                 </h3>
+                <span className="mt-2.5 inline-block bg-white text-rose-950 group-hover:bg-amber-400 font-bold px-4 py-1.5 rounded-full text-xs transition shadow">
+                  Shop Collection
+                </span>
               </div>
             </Link>
           </div>
@@ -173,7 +165,7 @@ const Home = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-4 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center max-w-4xl mx-auto">
           {circleCategories.map((cat) => (
             <Link
               key={cat.name}
@@ -213,7 +205,7 @@ const Home = () => {
           <Loader />
         ) : products.length === 0 ? (
           <div className="bg-white p-10 rounded-2xl text-center border border-gray-100 text-sm text-gray-500">
-            No products uploaded yet. Go to <b>Admin Panel → Add New Product</b> to upload from your gallery!
+            No products uploaded yet. Go to <b>Admin Panel → Manage Products</b> to upload from your gallery!
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -252,14 +244,14 @@ const Home = () => {
             Fashion & Beauty in Bangladesh — Chosen for Comfort
           </h2>
           <p className="text-sm leading-relaxed text-gray-600">
-            At <b>NoyaLadies</b>, we bring together breathable fabrics for Ladies and Gents alongside skin-safe, authentic beauty and jewellery essentials. Order online from anywhere in Bangladesh and pay conveniently with Cash on Delivery.
+            At <b>NoyaLadies</b>, we bring together breathable fabrics for Ladies and Gents alongside skin-safe, authentic cosmetics essentials. Order online from anywhere in Bangladesh and pay conveniently with Cash on Delivery.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
             <div className="p-5 rounded-2xl bg-pink-50/70 border border-pink-100">
               <h3 className="font-bold text-gray-900 text-sm mb-1">✨ 100% Authentic</h3>
               <p className="text-xs text-gray-500">
-                Original cosmetics, jewellery, and quality-checked fabrics.
+                Original cosmetics and quality-checked fabrics.
               </p>
             </div>
             <div className="p-5 rounded-2xl bg-pink-50/70 border border-pink-100">

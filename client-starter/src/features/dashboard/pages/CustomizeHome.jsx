@@ -20,9 +20,7 @@ const CustomizeHome = () => {
     catSistersImg: "",
     catBrothersImg: "",
     catMakeupImg: "",
-    catJewelleryImg: "",
     catNewImg: "",
-    catGiftsImg: "",
   });
   const [loading, setLoading] = useState(true);
   const [uploadingField, setUploadingField] = useState("");
@@ -83,10 +81,8 @@ const CustomizeHome = () => {
   const categoryFields = [
     { label: "For Ladies", field: "catSistersImg" },
     { label: "For Gents", field: "catBrothersImg" },
-    { label: "Makeup", field: "catMakeupImg" },
-    { label: "Jewellery", field: "catJewelleryImg" },
+    { label: "Cosmetics", field: "catMakeupImg" },
     { label: "New Arrivals", field: "catNewImg" },
-    { label: "Gift Sets", field: "catGiftsImg" },
   ];
 
   // লোকাল টাইমজোনের সাথে মিলিয়ে datetime-local ফরম্যাট করার হেল্পার
@@ -242,12 +238,12 @@ const CustomizeHome = () => {
           </div>
         </div>
 
-        {/* 3. Shop by Category 6 Circle Photos */}
+        {/* 3. Shop by Category 4 Circle Photos */}
         <div className="p-5 border rounded-2xl bg-gray-50 space-y-4">
           <h3 className="font-bold text-sm text-rose-900">
-            4. Shop by Category (6 Circle Photos)
+            4. Shop by Category (4 Circle Photos)
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             {categoryFields.map((item) => (
               <div key={item.field} className="bg-white p-3 rounded-xl border space-y-2">
                 <p className="text-xs font-bold text-gray-800">{item.label}</p>
@@ -270,6 +266,23 @@ const CustomizeHome = () => {
               </div>
             ))}
           </div>
+                  {/* 5. Floating WhatsApp Button Number */}
+        <div className="p-5 border rounded-2xl bg-emerald-50/60 border-emerald-200 space-y-2">
+          <h3 className="font-bold text-sm text-emerald-900">
+            5. WhatsApp Floating Button (Optional)
+          </h3>
+          <p className="text-xs text-gray-600">
+            Enter your WhatsApp number (e.g. 017XXXXXXXX). Leave empty to hide the button.
+          </p>
+          <input
+            type="text"
+            value={form.whatsappNumber || ""}
+            onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
+            placeholder="017XXXXXXXX"
+            className="w-full md:w-1/2 border rounded-lg px-3 py-2 text-sm bg-white"
+          />
+        </div>
+
         </div>
 
         <button

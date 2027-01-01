@@ -37,20 +37,20 @@ const ProductCard = ({ product }) => {
   const displayPrice = product.discountPrice > 0 ? product.discountPrice : product.price;
 
   return (
-    <div className="group bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+    <div className="group bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col">
       {/* Product Image & Wishlist Button */}
       <div className="relative aspect-[3/4] bg-gray-100 overflow-hidden">
-        <Link to={`/product/${product._id}`}>
+        <Link to={`/product/${product._id}`} className="block w-full h-full overflow-hidden">
           <img
             src={product.images?.[0] || "https://placeholder.com"}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            className="w-full h-full object-cover transform transition-transform duration-500 ease-out group-hover:scale-115"
           />
         </Link>
 
         {/* Discount Badge */}
         {product.discountPrice > 0 && (
-          <span className="absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">
+          <span className="absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full z-10">
             Sale
           </span>
         )}
@@ -58,7 +58,7 @@ const ProductCard = ({ product }) => {
         {/* Favourite / Wishlist Icon */}
         <button
           onClick={handleWishlistClick}
-          className="absolute top-3 right-3 bg-white/90 hover:bg-white p-2 rounded-full shadow-sm transition"
+          className="absolute top-3 right-3 bg-white/90 hover:bg-white p-2 rounded-full shadow-sm transition z-10"
           title={user ? "Add to Favourite" : "Register to add Favourite"}
         >
           <svg
