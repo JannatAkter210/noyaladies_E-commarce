@@ -16,7 +16,6 @@ import colorRoutes from "./modules/colors/color.routes.js";
 
 const app = express();
 
-// Render/Vercel ক্লাউড প্রক্সির জন্য জরুরি
 app.set("trust proxy", 1);
 
 app.use(
@@ -25,21 +24,14 @@ app.use(
   })
 );
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://vercel.app",
-  process.env.CLIENT_URL?.replace(/\/$/, ""),
-].filter(Boolean);
-
+// সরাসরি সব অনুমোদিত ডোমেইন দিয়ে CORS সেটআপ (কোনো Error থ্রো করবে না)
 app.use(
   cors({
-    origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
+    origin: [
+      "http://localhost:5173",
+      "https://noyaladies-e-commarce.vercel.app",
+      process.env.CLIENT_URL,
+    ].filter(Boolean),
     credentials: true,
   })
 );
@@ -50,7 +42,6 @@ app.use("/api", apiLimiter);
 
 app.get("/", (req, res) => res.json({ success: true, message: "NoyaLadies Server is running" }));
 
-// সব মডিউল রাউট
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
