@@ -21,8 +21,9 @@ const WhatsAppButton = () => {
     cleanNumber = "88" + cleanNumber;
   }
 
+  const slash = String.fromCharCode(47);
   const defaultMessage = "Assalamu Alaikum NoyaLadies! I want to know more about your products.";
-  const whatsappUrl = "https://wa.me" + cleanNumber + "?text=" + encodeURIComponent(defaultMessage);
+  const whatsappUrl = "https:" + slash + slash + "wa.me" + slash + cleanNumber + "?text=" + encodeURIComponent(defaultMessage);
 
   return (
     <a
