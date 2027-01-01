@@ -16,14 +16,30 @@ import colorRoutes from "./modules/colors/color.routes.js";
 
 const app = express();
 
+// Render/Vercel ক্লাউড প্রক্সির জন্য জরুরি
+app.set("trust proxy", 1);
+
 app.use(
   helmet({
     crossOriginResourcePolicy: false,
   })
 );
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://vercel.app",
+  process.env.CLIENT_URL?.replace(/\/$/, ""),
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || ["http://localhost", "5173"].join(":"),
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   })
 );
