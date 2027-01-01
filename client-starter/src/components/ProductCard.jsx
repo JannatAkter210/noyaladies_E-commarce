@@ -12,26 +12,37 @@ const ProductCard = ({ product }) => {
   const handleWishlistClick = async (e) => {
     e.preventDefault();
     if (!user) {
-      navigate("/register");
+      navigate("/login");
       return;
     }
     await toggleWishlist(product._id);
   };
 
+  // ডিফল্ট প্রথম সাইজ ও কালার নিয়ে কার্টে যোগ করার হেল্পার
+  const addDefaultItemToCart = () => {
+    const defaultSize = product.sizes?.[0] || "";
+    const defaultColor = product.colors?.[0] || "";
+    addToCart(product, 1, defaultSize, defaultColor);
+  };
+
   const handleAddToCartClick = (e) => {
     e.preventDefault();
     if (!user) {
-      navigate("/register");
+      navigate("/login");
       return;
     }
-
-    if ((product.sizes && product.sizes.length > 0) || (product.colors && product.colors.length > 0)) {
-      navigate(`/product/${product._id}`);
-      return;
-    }
-
-    addToCart(product, 1);
+    addDefaultItemToCart();
     alert("Product added to cart!");
+  };
+
+  const handleBuyNowClick = (e) => {
+    e.preventDefault();
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    addDefaultItemToCart();
+    navigate("/checkout");
   };
 
   const displayPrice = product.discountPrice > 0 ? product.discountPrice : product.price;
@@ -59,7 +70,7 @@ const ProductCard = ({ product }) => {
         <button
           onClick={handleWishlistClick}
           className="absolute top-3 right-3 bg-white/90 hover:bg-white p-2 rounded-full shadow-sm transition z-10"
-          title={user ? "Add to Favourite" : "Register to add Favourite"}
+          title={user ? "Add to Favourite" : "Login to add Favourite"}
         >
           <svg
             className={`w-5 h-5 ${isWishlisted ? "text-rose-600 fill-rose-600" : "text-gray-600"}`}
@@ -78,7 +89,7 @@ const ProductCard = ({ product }) => {
       </div>
 
       {/* Product Info */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
         <div>
           <p className="text-[11px] uppercase tracking-wider text-amber-700 font-semibold mb-1">
             {product.subCategory || product.mainCategory}
@@ -98,22 +109,30 @@ const ProductCard = ({ product }) => {
           </div>
         </div>
 
-        {/* Add to Cart / Select Option Button */}
-        <button
-          onClick={handleAddToCartClick}
-          disabled={product.stock === 0}
-          className={`mt-4 w-full py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
-            product.stock === 0
-              ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-              : "bg-rose-950 text-white hover:bg-rose-800"
-          }`}
-        >
-          {product.stock === 0
-            ? "Out of Stock"
-            : product.sizes?.length > 0 || product.colors?.length > 0
-            ? "Select Options"
-            : "Add to Cart"}
-        </button>
+        {/* Add to Cart & Buy Now Buttons */}
+        {product.stock === 0 ? (
+          <button
+            disabled
+            className="mt-4 w-full py-2 px-3 rounded-lg text-xs font-semibold bg-gray-200 text-gray-500 cursor-not-allowed"
+          >
+            Out of Stock
+          </button>
+        ) : (
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button
+              onClick={handleAddToCartClick}
+              className="w-full py-2 px-2 rounded-lg text-[11px] sm:text-xs font-semibold border border-rose-950 text-rose-950 hover:bg-rose-50 transition cursor-pointer"
+            >
+              Add to Cart
+            </button>
+            <button
+              onClick={handleBuyNowClick}
+              className="w-full py-2 px-2 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-950 text-white hover:bg-rose-800 transition cursor-pointer"
+            >
+              Buy Now
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
