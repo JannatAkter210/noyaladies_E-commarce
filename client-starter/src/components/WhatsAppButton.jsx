@@ -16,13 +16,13 @@ const WhatsAppButton = () => {
 
   if (!whatsappNumber) return null;
 
+  // নম্বর থেকে +, স্পেস বা ড্যাশ সরিয়ে পরিষ্কার করা এবং 01 দিয়ে শুরু হলে 88 যোগ করা
   let cleanNumber = whatsappNumber.replace(/[^0-9]/g, "");
   if (cleanNumber.startsWith("01")) {
     cleanNumber = "88" + cleanNumber;
   }
 
   const defaultMessage = "Assalamu Alaikum NoyaLadies! I want to know more about your products.";
-  // এখানে https://wa.me এর পর $ চিহ্ন সহ ${cleanNumber} দেওয়া হয়েছে
   const whatsappUrl = `https://wa.me{cleanNumber}?text=${encodeURIComponent(defaultMessage)}`;
 
   return (
